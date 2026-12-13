@@ -1,0 +1,896 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+  <title>Гардероб и аутфиты</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --ink: #141619;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --accent: #141619;
+      --accent-soft: #eef2ff;
+      --accent-blue: #2563eb;
+      --danger: #dc2626;
+      --radius: 16px;
+      --shadow: 0 6px 20px rgba(17, 24, 39, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: calc(86px + env(safe-area-inset-bottom));
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .status-pill {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-blue);
+      background: var(--accent-soft);
+      padding: 5px 10px;
+      border-radius: 999px;
+      display: none;
+    }
+
+    .status-pill.show {
+      display: inline-block;
+    }
+
+    .page {
+      display: none;
+      padding: 14px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .upload-panel {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--line);
+      display: grid;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .upload-row {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 8px;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .slider-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+    }
+
+    button,
+    select,
+    .file-btn {
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 10px 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    button:active,
+    .file-btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .btn-blue {
+      background: var(--accent-blue);
+      color: #fff;
+      border-color: var(--accent-blue);
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+
+    .file-btn input {
+      display: none;
+    }
+
+    .cats {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+
+    .cats::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat {
+      white-space: nowrap;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+    }
+
+    .cat.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 8px;
+      border: 1px solid var(--line);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+      position: relative;
+    }
+
+    .card img {
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: contain;
+      background: #ffffff;
+      display: block;
+      border-radius: 8px;
+    }
+
+    .card-tag {
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .del-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border-radius: 50%;
+      border: none;
+      background: rgba(20, 22, 25, 0.72);
+      color: #fff;
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    .empty {
+      grid-column: 1 / -1;
+      background: var(--surface);
+      border: 1px dashed #cbd5e1;
+      border-radius: var(--radius);
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    #board {
+      position: relative;
+      width: 100%;
+      height: 54vh;
+      min-height: 310px;
+      background: #ffffff;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      touch-action: none;
+      margin-bottom: 10px;
+    }
+
+    .board-watermark {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: #9ca3af;
+      font-size: 13px;
+      pointer-events: none;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .placed {
+      position: absolute;
+      object-fit: contain;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .placed.selected {
+      outline: 2px dashed var(--accent-blue);
+      outline-offset: 2px;
+      border-radius: 8px;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .toolbar button {
+      padding: 9px 6px;
+      font-size: 12px;
+    }
+
+    .toolbar-wide {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.6fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 0 6px;
+    }
+
+    .strip-item {
+      flex-shrink: 0;
+      width: 68px;
+      height: 68px;
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 5px;
+      display: grid;
+      place-items: center;
+    }
+
+    .strip-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .outfits-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .outfits-grid .card img {
+      aspect-ratio: 3 / 4;
+    }
+
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      gap: 6px;
+      z-index: 30;
+    }
+
+    nav button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      flex-direction: column;
+      gap: 2px;
+      padding: 8px 4px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    nav button .ico {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    nav button.active {
+      color: var(--ink);
+      background: #f3f4f6;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">G</div>
+      <div>
+        <div class="brand-title">Гардероб</div>
+        <div class="brand-sub" id="counterText">0 вещей · 0 образов</div>
+      </div>
+    </div>
+    <span class="status-pill" id="statusPill"></span>
+  </header>
+
+  <section id="tab-wardrobe" class="page active">
+    <div class="upload-panel">
+      <div class="upload-row">
+        <select id="uploadCat" aria-label="Категория вещи">
+          <option value="top">Верх</option>
+          <option value="bottom">Низ</option>
+          <option value="shoes">Обувь</option>
+          <option value="acc">Аксессуары</option>
+        </select>
+        <label class="file-btn btn-primary">
+          <span>+ Добавить фото</span>
+          <input id="fileInput" type="file" accept="image/*" />
+        </label>
+      </div>
+      <div class="slider-row">
+        <span>Чувствительность фона</span>
+        <input id="bgTolerance" type="range" min="15" max="90" value="42" />
+        <strong id="bgTolVal">42</strong>
+      </div>
+    </div>
+    <div class="cats" id="catFilter"></div>
+    <div class="grid" id="wardrobeGrid"></div>
+  </section>
+
+  <section id="tab-builder" class="page">
+    <div id="board">
+      <div class="board-watermark" id="boardHint">Нажми на вещь снизу, чтобы добавить её на белый холст</div>
+    </div>
+    <div class="toolbar">
+      <button id="scaleDown" type="button">− Размер</button>
+      <button id="scaleUp" type="button">+ Размер</button>
+      <button id="layerDown" type="button">↓ Ниже</button>
+      <button id="layerUp" type="button">↑ Выше</button>
+    </div>
+    <div class="toolbar-wide">
+      <button id="clearBoard" type="button">Очистить</button>
+      <button id="removeSelected" class="btn-danger" type="button">Убрать</button>
+      <button id="saveOutfit" class="btn-blue" type="button">Сохранить</button>
+    </div>
+    <div class="strip" id="builderStrip"></div>
+  </section>
+
+  <section id="tab-outfits" class="page">
+    <div class="outfits-grid" id="outfitsGrid"></div>
+  </section>
+
+  <nav>
+    <button data-tab="tab-wardrobe" class="active" type="button">
+      <span class="ico">👕</span>
+      <span>Шмотки</span>
+    </button>
+    <button data-tab="tab-builder" type="button">
+      <span class="ico">✨</span>
+      <span>Собрать</span>
+    </button>
+    <button data-tab="tab-outfits" type="button">
+      <span class="ico">🗂</span>
+      <span>Мои аутфиты</span>
+    </button>
+  </nav>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const CATS = {
+      all: "Все",
+      top: "Верх",
+      bottom: "Низ",
+      shoes: "Обувь",
+      acc: "Аксессуары"
+    };
+
+    let activeCat = "all";
+    let items = [];
+    let outfits = [];
+    let selectedEl = null;
+
+    const statusPill = document.getElementById("statusPill");
+    const counterText = document.getElementById("counterText");
+    const board = document.getElementById("board");
+    const boardHint = document.getElementById("boardHint");
+    const bgTolerance = document.getElementById("bgTolerance");
+    const bgTolVal = document.getElementById("bgTolVal");
+
+    bgTolerance.addEventListener("input", () => {
+      bgTolVal.textContent = bgTolerance.value;
+    });
+
+    function setStatus(text, autoClearMs = 0) {
+      if (!text) {
+        statusPill.classList.remove("show");
+        statusPill.textContent = "";
+        return;
+      }
+      statusPill.textContent = text;
+      statusPill.classList.add("show");
+      if (autoClearMs > 0) {
+        setTimeout(() => {
+          if (statusPill.textContent === text) setStatus("");
+        }, autoClearMs);
+      }
+    }
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open("outfit_miniapp_v3", 1);
+        req.onupgradeneeded = () => {
+          req.result.createObjectStore("kv");
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbGet(key) {
+      const db = await openDB();
+      return new Promise((resolve) => {
+        const req = db.transaction("kv", "readonly").objectStore("kv").get(key);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(undefined);
+      });
+    }
+
+    async function dbSet(key, val) {
+      const db = await openDB();
+      return new Promise((resolve) => {
+        const tx = db.transaction("kv", "readwrite");
+        tx.objectStore("kv").put(val, key);
+        tx.oncomplete = () => resolve();
+      });
+    }
+
+    async function cutBackgroundToTransparentPng(file, tolerance) {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.src = url;
+      await new Promise((res, rej) => {
+        img.onload = res;
+        img.onerror = rej;
+      });
+      URL.revokeObjectURL(url);
+
+      const maxSide = 640;
+      const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+      const w = Math.max(1, Math.round(img.width * scale));
+      const h = Math.max(1, Math.round(img.height * scale));
+
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, w, h);
+
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const d = imgData.data;
+
+      const corners = [
+        0,
+        (w - 1) * 4,
+        (h - 1) * w * 4,
+        ((h - 1) * w + (w - 1)) * 4
+      ];
+      let br = 0, bg = 0, bb = 0;
+      for (const idx of corners) {
+        br += d[idx];
+        bg += d[idx + 1];
+        bb += d[idx + 2];
+      }
+      br /= corners.length;
+      bg /= corners.length;
+      bb /= corners.length;
+
+      const visited = new Uint8Array(w * h);
+      const queue = new Int32Array(w * h);
+      let head = 0;
+      let tail = 0;
+      const tolSq = tolerance * tolerance * 3;
+
+      function pushIfMatch(x, y) {
+        if (x < 0 || y < 0 || x >= w || y >= h) return;
+        const pos = y * w + x;
+        if (visited[pos]) return;
+        const p = pos * 4;
+        const dr = d[p] - br;
+        const dg = d[p + 1] - bg;
+        const db = d[p + 2] - bb;
+        if (dr * dr + dg * dg + db * db <= tolSq) {
+          visited[pos] = 1;
+          queue[tail++] = pos;
+        }
+      }
+
+      for (let x = 0; x < w; x++) {
+        pushIfMatch(x, 0);
+        pushIfMatch(x, h - 1);
+      }
+      for (let y = 0; y < h; y++) {
+        pushIfMatch(0, y);
+        pushIfMatch(w - 1, y);
+      }
+
+      while (head < tail) {
+        const pos = queue[head++];
+        const x = pos % w;
+        const y = (pos - x) / w;
+        d[pos * 4 + 3] = 0;
+        pushIfMatch(x - 1, y);
+        pushIfMatch(x + 1, y);
+        pushIfMatch(x, y - 1);
+        pushIfMatch(x, y + 1);
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+      return canvas.toDataURL("image/png");
+    }
+
+    document.getElementById("fileInput").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      e.target.value = "";
+      const cat = document.getElementById("uploadCat").value;
+      const tol = Number(bgTolerance.value) || 42;
+      try {
+        setStatus("Убираю фон...");
+        const pngData = await cutBackgroundToTransparentPng(file, tol);
+        items.unshift({ id: Date.now(), cat, src: pngData });
+        await dbSet("items", items);
+        renderAll();
+        setStatus("Готово", 1400);
+      } catch (err) {
+        setStatus("Ошибка", 1800);
+      }
+    });
+
+    function renderCats() {
+      const wrap = document.getElementById("catFilter");
+      wrap.innerHTML = "";
+      Object.entries(CATS).forEach(([key, label]) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cat" + (activeCat === key ? " active" : "");
+        btn.textContent = label;
+        btn.onclick = () => {
+          activeCat = key;
+          renderCats();
+          renderWardrobe();
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderWardrobe() {
+      const grid = document.getElementById("wardrobeGrid");
+      grid.innerHTML = "";
+      const list = activeCat === "all" ? items : items.filter((i) => i.cat === activeCat);
+      if (!list.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "Пока пусто. Нажми «+ Добавить фото» сверху — фон уберётся и вещь ляжет на белый фон.";
+        grid.appendChild(empty);
+        return;
+      }
+      list.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        const img = document.createElement("img");
+        img.src = item.src;
+        const tag = document.createElement("div");
+        tag.className = "card-tag";
+        tag.textContent = CATS[item.cat] || "Вещь";
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "del-btn";
+        del.textContent = "×";
+        del.onclick = async () => {
+          items = items.filter((x) => x.id !== item.id);
+          await dbSet("items", items);
+          renderAll();
+        };
+        card.append(img, tag, del);
+        grid.appendChild(card);
+      });
+    }
+
+    function updateBoardHint() {
+      boardHint.style.display = board.querySelector(".placed") ? "none" : "grid";
+    }
+
+    function selectEl(el) {
+      board.querySelectorAll(".placed").forEach((n) => n.classList.remove("selected"));
+      selectedEl = el;
+      if (el) el.classList.add("selected");
+    }
+
+    function addToBoard(src) {
+      const img = document.createElement("img");
+      img.src = src;
+      img.className = "placed";
+      const size = 156;
+      img.dataset.size = String(size);
+      img.style.width = size + "px";
+      img.style.height = size + "px";
+      img.style.left = Math.max(16, Math.round((board.clientWidth - size) / 2)) + "px";
+      img.style.top = Math.max(16, Math.round((board.clientHeight - size) / 2)) + "px";
+
+      let startX = 0;
+      let startY = 0;
+      let origL = 0;
+      let origT = 0;
+
+      img.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        selectEl(img);
+        img.setPointerCapture(e.pointerId);
+        startX = e.clientX;
+        startY = e.clientY;
+        origL = parseFloat(img.style.left) || 0;
+        origT = parseFloat(img.style.top) || 0;
+      });
+
+      img.addEventListener("pointermove", (e) => {
+        if (!img.hasPointerCapture(e.pointerId)) return;
+        img.style.left = (origL + e.clientX - startX) + "px";
+        img.style.top = (origT + e.clientY - startY) + "px";
+      });
+
+      board.appendChild(img);
+      selectEl(img);
+      updateBoardHint();
+    }
+
+    board.addEventListener("pointerdown", (e) => {
+      if (e.target === board) selectEl(null);
+    });
+
+    function resizeSelected(delta) {
+      if (!selectedEl) return;
+      const next = Math.max(64, Math.min(340, (parseFloat(selectedEl.dataset.size) || 156) + delta));
+      selectedEl.dataset.size = String(next);
+      selectedEl.style.width = next + "px";
+      selectedEl.style.height = next + "px";
+    }
+
+    document.getElementById("scaleUp").onclick = () => resizeSelected(24);
+    document.getElementById("scaleDown").onclick = () => resizeSelected(-24);
+
+    document.getElementById("layerUp").onclick = () => {
+      if (selectedEl && selectedEl.nextElementSibling) {
+        board.insertBefore(selectedEl.nextElementSibling, selectedEl);
+      }
+    };
+
+    document.getElementById("layerDown").onclick = () => {
+      if (selectedEl && selectedEl.previousElementSibling && selectedEl.previousElementSibling !== boardHint) {
+        board.insertBefore(selectedEl, selectedEl.previousElementSibling);
+      }
+    };
+
+    document.getElementById("clearBoard").onclick = () => {
+      board.querySelectorAll(".placed").forEach((n) => n.remove());
+      selectedEl = null;
+      updateBoardHint();
+    };
+
+    document.getElementById("removeSelected").onclick = () => {
+      if (selectedEl) {
+        selectedEl.remove();
+        selectedEl = null;
+        updateBoardHint();
+      }
+    };
+
+    document.getElementById("saveOutfit").onclick = async () => {
+      const placed = Array.from(board.querySelectorAll(".placed"));
+      if (!placed.length) {
+        setStatus("Добавь вещи", 1500);
+        return;
+      }
+      const rect = board.getBoundingClientRect();
+      const scale = 2;
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(rect.width * scale);
+      canvas.height = Math.round(rect.height * scale);
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      for (const el of placed) {
+        const r = el.getBoundingClientRect();
+        const x = (r.left - rect.left) * scale;
+        const y = (r.top - rect.top) * scale;
+        const w = r.width * scale;
+        const h = r.height * scale;
+        const ratio = el.naturalWidth / el.naturalHeight;
+        let dw = w;
+        let dh = h;
+        let dx = x;
+        let dy = y;
+        if (ratio > w / h) {
+          dh = w / ratio;
+          dy = y + (h - dh) / 2;
+        } else {
+          dw = h * ratio;
+          dx = x + (w - dw) / 2;
+        }
+        ctx.drawImage(el, dx, dy, dw, dh);
+      }
+
+      outfits.unshift({ id: Date.now(), src: canvas.toDataURL("image/jpeg", 0.92) });
+      await dbSet("outfits", outfits);
+      renderAll();
+      setStatus("Сохранено", 1500);
+    };
+
+    function renderStrip() {
+      const strip = document.getElementById("builderStrip");
+      strip.innerHTML = "";
+      items.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "strip-item";
+        const img = document.createElement("img");
+        img.src = item.src;
+        btn.appendChild(img);
+        btn.onclick = () => addToBoard(item.src);
+        strip.appendChild(btn);
+      });
+    }
+
+    function renderOutfits() {
+      const grid = document.getElementById("outfitsGrid");
+      grid.innerHTML = "";
+      if (!outfits.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "Сохранённых образов пока нет. Собери первый во вкладке «Собрать».";
+        grid.appendChild(empty);
+        return;
+      }
+      outfits.forEach((o) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        const img = document.createElement("img");
+        img.src = o.src;
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "del-btn";
+        del.textContent = "×";
+        del.onclick = async () => {
+          outfits = outfits.filter((x) => x.id !== o.id);
+          await dbSet("outfits", outfits);
+          renderAll();
+        };
+        card.append(img, del);
+        grid.appendChild(card);
+      });
+    }
+
+    function renderAll() {
+      counterText.textContent = `${items.length} вещей · ${outfits.length} образов`;
+      renderCats();
+      renderWardrobe();
+      renderStrip();
+      renderOutfits();
+    }
+
+    document.querySelectorAll("nav button").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll("nav button").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      };
+    });
+
+    (async () => {
+      items = (await dbGet("items")) || [];
+      outfits = (await dbGet("outfits")) || [];
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
